@@ -46,13 +46,19 @@
   changed_when: false
   when: devops_profile.stdout != "true"
 
+# Use the profile's exact name as Terminal reports it
+- name: (Terminal) Get the DevOps profile's exact name
+  command: osascript -e 'tell application "Terminal" to get name of settings set "DevOps"'
+  register: devops_profile_name
+  changed_when: false
+
 # Set the defaults through Terminal itself to avoid Terminal resetting the settings of a "defaults write"
 - name: (Terminal) Make DevOps the default and startup profile
   command: >-
     osascript
     -e 'tell application "Terminal"'
-    -e 'set default settings to settings set "DevOps"'
-    -e 'set startup settings to settings set "DevOps"'
+    -e 'set default settings to settings set "{{ devops_profile_name.stdout }}"'
+    -e 'set startup settings to settings set "{{ devops_profile_name.stdout }}"'
     -e 'end tell'
   changed_when: false
 
@@ -63,7 +69,7 @@
     type: string
     state: present
     key: 'Default Window Settings'
-    value: 'DevOps'
+    value: "{{ devops_profile_name.stdout }}"
 
 - name: (Terminal) Ensure custom Terminal profile is the default startup window
   osx_defaults:
@@ -71,4 +77,4 @@
     type: string
     state: present
     key: 'Startup Window Settings'
-    value: 'DevOps'
+    value: "{{ devops_profile_name.stdout }}"
