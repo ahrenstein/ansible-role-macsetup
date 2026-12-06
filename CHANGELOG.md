@@ -2,6 +2,15 @@ Ansible Role - Mac Setup: Changelog
 =====================================
 A list of all the changes made to this repo, and the role it contains
 
+Version 2.0.0
+-------------
+
+1. Use `ansible_facts` moving forward
+2. Retry `brew update` up to 3 times so a single failed download from formulae.brew.sh doesn't stop the play
+3. macOS versions below 27.0 (and thus Intel) are no longer supported
+4. Name the custom taps so the trust check matches what `brew trust` lists and doesn't re-trust them on every run
+5. Fix the DevOps Terminal profile not becoming the default
+
 Version 1.4.3
 -------------
 

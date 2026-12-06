@@ -16,7 +16,7 @@
   file:
     path: "~/Code"
     state: directory
-    owner: "{{ ansible_user_id }}"
+    owner: "{{ ansible_facts['user_id'] }}"
     group: staff
     mode: 0700
 
@@ -24,7 +24,7 @@
   file:
     path: "~/Protected"
     state: directory
-    owner: "{{ ansible_user_id }}"
+    owner: "{{ ansible_facts['user_id'] }}"
     group: staff
     mode: 0700
 
@@ -32,6 +32,6 @@
   file:
     path: "~/Scratch"
     state: directory
-    owner: "{{ ansible_user_id }}"
+    owner: "{{ ansible_facts['user_id'] }}"
     group: staff
     mode: 0700

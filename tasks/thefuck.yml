@@ -21,7 +21,7 @@
   file:
     path: "~/.config/thefuck/rules"
     state: directory
-    owner: "{{ ansible_user_id }}"
+    owner: "{{ ansible_facts['user_id'] }}"
     group: staff
     mode: 0755
 
