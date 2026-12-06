@@ -15,6 +15,10 @@
 - name: (Homebrew) Make sure homebrew is up to date
   homebrew:
     update_homebrew: yes
+  register: brew_update
+  until: brew_update is succeeded
+  retries: 3
+  delay: 15
 
 - name: Tap my usual custom taps
   homebrew_tap:

@@ -2,7 +2,7 @@ Ansible Role - Mac Setup: To Do List
 ====================================
 The versions below are future versions that will be released once those features have been completed.
 
-Version 2.0.0
+Version 2.5.0
 -------------
 
 1. Many of the Menu Bar items (ex: Bluetooth, Screen Mirroring) are not able to be set automatically

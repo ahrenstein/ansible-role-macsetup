@@ -12,46 +12,64 @@
 
 # Configure and tweak Terminal for the current user
 
-- name: (Terminal) Copy Terminal script to tmp
-  copy:
-    src: files/TermProfile.scpt
-    dest: /tmp/TermProfile.scpt
-    owner: "{{ ansible_user_id }}"
-    group: staff
-    mode: 0755
-
 - name: (Terminal) Copy Terminal profile to opt
   become: true
   become_user: root
   copy:
     src: files/DevOps.terminal
-    dest: /opt/Devops.terminal
-    owner: "{{ ansible_user_id }}"
+    dest: /opt/DevOps.terminal
+    owner: "{{ ansible_facts['user_id'] }}"
     group: staff
-    mode: 0755
+    mode: 0644
 
 - name: (Terminal) Remove com.apple.quarantine from Terminal profile
-  command: "/usr/bin/xattr -d com.apple.quarantine /opt/Devops.terminal"
-  args:
-    removes: /opt/Devops.terminal
-  ignore_errors: 1
+  command: "/usr/bin/xattr -d com.apple.quarantine /opt/DevOps.terminal"
+  changed_when: false
+  failed_when: false
 
-- name: Load custom Terminal profile to add it
-  shell:
-    cmd: "osascript /tmp/TermProfile.scpt && rm -rf /tmp/TermProfile.scpt"
-    removes: /tmp/TermProfile.scpt
+- name: (Terminal) Check if the DevOps profile is already imported
+  command: osascript -e 'tell application "Terminal" to exists settings set "DevOps"'
+  register: devops_profile
+  changed_when: false
 
-- name: (Terminal) Pause for 20 seconds to give the Terminal profile a chance to install before setting it as default
-  pause:
-    seconds: 20
+# Opening a .terminal file imports it into Terminal (and opens a window using it)
+- name: (Terminal) Import the DevOps profile
+  command: open /opt/DevOps.terminal
+  when: devops_profile.stdout != "true"
 
+- name: (Terminal) Wait for the DevOps profile to finish importing
+  command: osascript -e 'tell application "Terminal" to exists settings set "DevOps"'
+  register: devops_profile_check
+  until: devops_profile_check.stdout == "true"
+  retries: 20
+  delay: 2
+  changed_when: false
+  when: devops_profile.stdout != "true"
+
+# Use the profile's exact name as Terminal reports it
+- name: (Terminal) Get the DevOps profile's exact name
+  command: osascript -e 'tell application "Terminal" to get name of settings set "DevOps"'
+  register: devops_profile_name
+  changed_when: false
+
+# Set the defaults through Terminal itself to avoid Terminal resetting the settings of a "defaults write"
+- name: (Terminal) Make DevOps the default and startup profile
+  command: >-
+    osascript
+    -e 'tell application "Terminal"'
+    -e 'set default settings to settings set "{{ devops_profile_name.stdout }}"'
+    -e 'set startup settings to settings set "{{ devops_profile_name.stdout }}"'
+    -e 'end tell'
+  changed_when: false
+
+# Also write the preferences so they're correct even if Terminal isn't running
 - name: (Terminal) Ensure custom Terminal profile is the default window
   osx_defaults:
     domain: com.apple.Terminal
     type: string
     state: present
     key: 'Default Window Settings'
-    value: 'Devops'
+    value: "{{ devops_profile_name.stdout }}"
 
 - name: (Terminal) Ensure custom Terminal profile is the default startup window
   osx_defaults:
@@ -59,4 +77,4 @@
     type: string
     state: present
     key: 'Startup Window Settings'
-    value: 'Devops'
+    value: "{{ devops_profile_name.stdout }}"

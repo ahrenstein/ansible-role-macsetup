@@ -13,7 +13,7 @@
 # Variables for Mac Setup
 
 homebrew_taps:
-  - "ahrenstein/homebrew-taps"
+  - "ahrenstein/taps"
   - "hashicorp/tap"
 homebrew_packages:
   - ansible-lint

@@ -5,7 +5,8 @@ This drastically speeds up how long it takes to setup a new Mac for me.
 
 Apple Silicon
 -------------
-Right now this Ansible role is tested against Sonoma on **Apple Silicon** Macs only.
+This Ansible role supports **Apple Silicon** Macs running macOS 27 or later only.  
+The role stops with an error before making any changes if run on an Intel Mac or an older macOS.
 
 Monterey and MDM
 ----------------
@@ -24,7 +25,7 @@ Requirements
 ------------
 To configure a machine you must have the following:
 
-1. macOS Sequoia (15.0) or later (This may work on earlier versions, but only the latest is tested)
+1. An Apple Silicon Mac running macOS 27 or later
 2. The account you're using must be an Admin
 3. Internet access
 4. [Homebrew](https://brew.sh/) pre-installed
