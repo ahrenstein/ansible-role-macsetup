@@ -2,6 +2,11 @@ Ansible Role - Mac Setup: Changelog
 =====================================
 A list of all the changes made to this repo, and the role it contains
 
+Version 2.0.1
+-------------
+
+1. Remove `git-flow` from Homebrew as it's deprecated
+
 Version 2.0.0
 -------------
 

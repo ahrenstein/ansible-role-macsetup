@@ -25,7 +25,6 @@ homebrew_packages:
   - fzf
   - git
   - git-crypt
-  - git-flow
   - git-lfs
   - gnu-sed
   - go
